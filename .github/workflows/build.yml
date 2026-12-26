@@ -13,7 +13,7 @@ env:
   ELECTRON_LEGACY_PACKAGE: "git+https://github.com/Alex313031/electron-legacy#v44.13.1"
   ELECTRON_LEGACY_HEADERS: https://thorium.rocks/electron-legacy/headers
   ELECTRON_LEGACY_MIRROR: https://github.com/Alex313031/electron-legacy/releases/download/
-  ELECTRON_USE_REMOTE_CHECKSUMS: "1"
+  electron_use_remote_checksums: "1"
   IS_BETA: ${{ github.event.inputs.user_input }}
 
   ADS_URLS: ${{ secrets.ADS_URLS }}
