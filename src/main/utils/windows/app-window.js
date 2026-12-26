@@ -74,10 +74,18 @@ export default class Window {
 
         // Win 11 with display scale settings stops render window after start until alt+tab, change focus, and etc
         // Try force invalidate
-        setTimeout(() => {
+        let elapsed = 0
+
+        const interval = setInterval(() => {
           this._window.webContents.invalidate()
-          this._window.emit('resize');
-        }, 100)
+          this._window.emit('resize')
+
+          elapsed++
+
+          if (elapsed >= 10) {
+            clearInterval(interval)
+          }
+        }, 1000)
       })
     } else {
       this._window = new BrowserWindow(opts)
