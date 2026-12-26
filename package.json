@@ -34,6 +34,7 @@
     }
   },
   "build": {
+    "npmRebuild": false,
     "productName": "AniLibrix Plus",
     "artifactName": "AniLibrixPlus-${os}-${arch}-${version}.${ext}",
     "appId": "com.anilibria.anilibrix",
@@ -271,6 +272,7 @@
     "@babel/plugin-transform-runtime": "^7.8.3",
     "@babel/preset-env": "^7.8.4",
     "@babel/runtime": "^7.8.4",
+    "@electron/rebuild": "^4.2.1",
     "@types/discord-rpc": "4.0.8",
     "ajv": "^6.5.0",
     "babel-eslint": "^10.0.3",
@@ -288,7 +290,7 @@
     "deepmerge": "^4.2.2",
     "del": "^5.1.0",
     "dotenv-webpack": "^1.7.0",
-    "electron": "^15.1.0",
+    "electron": "github:Alex313031/electron-legacy#v44.13.1",
     "electron-builder": "^23.0.2",
     "eslint": "^6.8.0",
     "eslint-config-standard": "^14.1.0",
