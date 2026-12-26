@@ -1,4 +1,4 @@
-name: Build Linux + Windows + macOS + Mac ARM
+name: macOS + Mac ARM
 
 on:
   workflow_dispatch:
@@ -179,7 +179,7 @@ jobs:
 
   create-release:
     permissions: write-all
-    needs: [build-linux, build-windows, build-macos]
+    needs: [build-macos]
     runs-on: ubuntu-24.04
     if: always()
 
@@ -197,6 +197,4 @@ jobs:
         with:
           draft: true
           files: |
-            artifacts/linux-artifacts/**
-            artifacts/windows-artifacts/**
             artifacts/macos-artifacts/**
