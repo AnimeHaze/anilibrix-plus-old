@@ -327,7 +327,7 @@ jobs:
 
   build-macos:
     permissions: write-all
-    runs-on: macos-15
+    runs-on: macos-latest
     needs: []
 
     env:
