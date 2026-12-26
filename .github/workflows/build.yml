@@ -234,7 +234,7 @@ jobs:
 
   build-macos:
     permissions: write-all
-    runs-on: macos-14
+    runs-on: macos-15
     needs: []
     env:
       IS_BETA: ${{ github.event.inputs.user_input }}
