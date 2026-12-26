@@ -210,15 +210,12 @@ jobs:
         run: |
           sudo dpkg --add-architecture i386
 
-          sudo install -d -m 755 /usr/share/keyrings
+          sudo install -d -m 755 /etc/apt/keyrings
 
-          curl -fsSL https://dl.winehq.org/wine-builds/winehq.key \
-            | gpg --dearmor \
-            | sudo tee /usr/share/keyrings/winehq-archive.key > /dev/null
+          sudo wget -qO /etc/apt/keyrings/winehq-archive.key \
+            https://dl.winehq.org/wine-builds/winehq.key
 
           UBUNTU_CODENAME=$(. /etc/os-release && echo "$VERSION_CODENAME")
-
-          echo "Ubuntu codename: $UBUNTU_CODENAME"
 
           sudo wget -qO \
             "/etc/apt/sources.list.d/winehq-${UBUNTU_CODENAME}.sources" \
@@ -229,7 +226,6 @@ jobs:
           sudo apt-get install -y --install-recommends winehq-stable
 
           wine --version
-
       - name: Cache Electron and dependencies
         uses: actions/cache@v4
         with:
