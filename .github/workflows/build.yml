@@ -248,7 +248,7 @@ jobs:
           jq \
             --arg electron "$ELECTRON_LEGACY_PACKAGE" \
             --arg version "$ELECTRON_LEGACY_VERSION" \
-            --arg mirror "$ELECTRON_LEGACY_MIRROR" \
+            --arg dist "$RUNNER_TEMP/electron-win" \
             '
               .devDependencies //= {} |
               .devDependencies.electron = $electron |
@@ -256,15 +256,31 @@ jobs:
               .build //= {} |
               .build.npmRebuild = false |
               .build.electronVersion = $version |
-              .build.electronDownload = {
-                "mirror": $mirror
-              }
+              .build.electronDist = $dist |
+              del(.build.electronDownload)
             ' package.json > package.json.tmp
 
           mv package.json.tmp package.json
 
       - name: Install project dependencies
         run: yarn install --ignore-platform --ignore-engines
+
+      - name: Download Windows Electron Legacy
+        shell: bash
+        run: |
+          URL="https://github.com/Alex313031/electron-legacy/releases/download/v${ELECTRON_LEGACY_VERSION}/electron-v${ELECTRON_LEGACY_VERSION}-win32-x64.zip"
+
+          mkdir -p "$RUNNER_TEMP/electron-win"
+
+          curl -fL "$URL" -o "$RUNNER_TEMP/electron-win.zip"
+
+          unzip -q "$RUNNER_TEMP/electron-win.zip" \
+            -d "$RUNNER_TEMP/electron-win"
+
+          echo "Checking Windows Electron:"
+          test -f "$RUNNER_TEMP/electron-win/electron.exe"
+
+          ls -lah "$RUNNER_TEMP/electron-win"
 
       - name: Rebuild native modules for Electron Legacy
         run: |
@@ -277,9 +293,10 @@ jobs:
           echo "Electron version:"
           node -p "require('./node_modules/electron/package.json').version"
 
-          echo "Electron binary:"
-          test -f node_modules/electron/dist/electron
-          echo "Electron Legacy installed successfully"
+          echo "Windows Electron binary:"
+          test -f "$RUNNER_TEMP/electron-win/electron.exe"
+
+          echo "Windows Electron Legacy installed successfully"
 
       - name: Create icons if beta is set
         if: ${{ github.event.inputs.user_input == '1' }}
