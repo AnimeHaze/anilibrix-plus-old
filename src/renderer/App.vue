@@ -228,6 +228,12 @@ export default {
 
     const last_page_release = localStorage.getItem('last_page_release')
     // Initial loading
+    
+    document.body.style.transform = 'translateZ(0)'
+
+    requestAnimationFrame(() => {
+      document.body.style.transform = ''
+    })
     this.loading = true
     setTimeout(() => this.loading = false, 1000)
 

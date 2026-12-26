@@ -65,10 +65,6 @@ export default class Window {
       })
 
       this._window = new BrowserWindow(opts)
-      
-      this._window.webContents.invalidate()
-      this._window.webContents.invalidate()
-      this._window.webContents.invalidate()
 
       this._window.on('show', () => {
         // Let us register listeners on the window, so we can update the state
@@ -78,18 +74,24 @@ export default class Window {
 
         // Win 11 with display scale settings stops render window after start until alt+tab, change focus, and etc
         // Try force invalidate
-        let elapsed = 0
+        setTimeout(() => {
+          if (this._window.isDestroyed()) return
 
-        const interval = setInterval(() => {
-          this._window.webContents.invalidate()
-          this._window.emit('resize')
+          const bounds = this._window.getBounds()
 
-          elapsed++
+          this._window.setBounds({
+            ...bounds,
+            x: bounds.x + 1,
+            width: bounds.width + 1
+          })
 
-          if (elapsed >= 10) {
-            clearInterval(interval)
-          }
-        }, 1000)
+          setTimeout(() => {
+            if (this._window.isDestroyed()) return
+
+            this._window.setBounds(bounds)
+            this._window.webContents.invalidate()
+          }, 50)
+        }, 100)
       })
     } else {
       this._window = new BrowserWindow(opts)
