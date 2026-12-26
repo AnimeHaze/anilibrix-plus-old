@@ -71,6 +71,13 @@ export default class Window {
         // automatically (the listeners will be removed when the window is closed)
         // and restore the maximized or full screen state
         mainWindowState.manage(this._window)
+
+        // Win 11 with display scale settings stops render window after start until alt+tab, change focus, and etc
+        // Try force invalidate
+        setTimeout(() => {
+          this._window.webContents.invalidate()
+          this._window.emit('resize');
+        }, 100)
       })
     } else {
       this._window = new BrowserWindow(opts)
