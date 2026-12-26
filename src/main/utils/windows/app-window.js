@@ -65,6 +65,10 @@ export default class Window {
       })
 
       this._window = new BrowserWindow(opts)
+      
+      this._window.webContents.invalidate()
+      this._window.webContents.invalidate()
+      this._window.webContents.invalidate()
 
       this._window.on('show', () => {
         // Let us register listeners on the window, so we can update the state
