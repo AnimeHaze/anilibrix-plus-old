@@ -11,7 +11,7 @@ on:
 jobs:
   build-linux:
     permissions: write-all
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     env:
       IS_BETA: ${{ github.event.inputs.user_input }}
