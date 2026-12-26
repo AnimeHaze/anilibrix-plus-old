@@ -325,6 +325,7 @@
     "yarn": "3.6.1"
   },
   "resolutions": {
+    "@electron/get": "2.0.3",
     "discord-rpc@^4.0.1": "patch:discord-rpc@npm:4.0.1#./.yarn/patches/discord-rpc-npm-4.0.1-47d3cb5664.patch"
   }
 }
