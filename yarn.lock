@@ -1410,12 +1410,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@electron/remote@npm:^2.0.1":
-  version: 2.0.12
-  resolution: "@electron/remote@npm:2.0.12"
+"@electron/remote@npm:^2.1.4":
+  version: 2.1.4
+  resolution: "@electron/remote@npm:2.1.4"
   peerDependencies:
     electron: ">= 13.0.0"
-  checksum: 63b5c729bb6c8c19e323016ea883a38ec1b8e5817ceba0faef9332e85252a4e5742b2ca5b41d7659714cce83698c5b122a6c7247edf3dbe9d031db60c8c91806
+  dependenciesMeta:
+    electron:
+      built: true
+  checksum: a05615422d338f356decb36057659201a3768cb6a605340f2de026a05e90027ff17ff7122efb4602facc31f0791ccc248dda9b0178f87903a756bc496475d86b
   languageName: node
   linkType: hard
 
@@ -2195,7 +2198,7 @@ __metadata:
     "@babel/preset-env": ^7.8.4
     "@babel/runtime": ^7.8.4
     "@electron/rebuild": ^4.2.1
-    "@electron/remote": ^2.0.1
+    "@electron/remote": ^2.1.4
     "@mdi/font": ^4.8.95
     "@types/discord-rpc": 4.0.8
     "@xhayper/discord-rpc": ^1.3.3
