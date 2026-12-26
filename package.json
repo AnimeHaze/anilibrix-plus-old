@@ -35,6 +35,8 @@
     }
   },
   "build": {
+    "electronDist": "node_modules/electron/dist",
+    "electronVersion": "44.13.1",
     "npmRebuild": false,
     "productName": "AniLibrix Plus",
     "artifactName": "AniLibrixPlus-${os}-${arch}-${version}.${ext}",
