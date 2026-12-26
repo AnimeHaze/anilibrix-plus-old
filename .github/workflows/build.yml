@@ -9,11 +9,6 @@ on:
         default: '0'
 
 env:
-  ELECTRON_LEGACY_VERSION: 44.13.1
-  ELECTRON_LEGACY_PACKAGE: "git+https://github.com/Alex313031/electron-legacy#v44.13.1"
-  ELECTRON_LEGACY_HEADERS: https://thorium.rocks/electron-legacy/headers
-  ELECTRON_LEGACY_MIRROR: https://github.com/Alex313031/electron-legacy/releases/download/v
-  electron_use_remote_checksums: "1"
   IS_BETA: ${{ github.event.inputs.user_input }}
 
   ADS_URLS: ${{ secrets.ADS_URLS }}
@@ -49,7 +44,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 24.x
+          node-version: 14.x
           cache: yarn
 
       - name: Install system dependencies
@@ -69,7 +64,7 @@ jobs:
       - name: Setup Flatpak with current runtimes
         run: |
           sudo flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
-          # Install current stable runtimes instead of EOL versions
+
           sudo flatpak install -y \
             org.freedesktop.Platform//24.08 \
             org.freedesktop.Sdk//24.08 \
@@ -78,7 +73,6 @@ jobs:
           flatpak remote-add --if-not-exists --user flathub https://flathub.org/repo/flathub.flatpakrepo
           git config --global --add protocol.file.allow always
 
-          # Only install additional architectures if needed
           sudo flatpak install -y \
             org.freedesktop.Platform//24.08 \
             org.freedesktop.Sdk//24.08 \
@@ -87,7 +81,6 @@ jobs:
             org.freedesktop.Sdk/x86_64/24.08 \
             org.electronjs.Electron2.BaseApp/x86_64/stable
 
-
       - name: Cache Electron and dependencies
         uses: actions/cache@v4
         with:
@@ -95,48 +88,12 @@ jobs:
             ${{ env.ELECTRON_CACHE }}
             ${{ env.ELECTRON_BUILDER_CACHE }}
             ~/.cache/yarn
-          key: ${{ runner.os }}-node24-electron-legacy-${{ hashFiles('yarn.lock') }}
+          key: ${{ runner.os }}-node-${{ matrix.node-version }}-electron-${{ hashFiles('yarn.lock') }}
           restore-keys: |
-            ${{ runner.os }}-node24-electron-legacy-
-
-      - name: Configure Electron Legacy
-        shell: bash
-        run: |
-          jq \
-            --arg electron "$ELECTRON_LEGACY_PACKAGE" \
-            --arg version "$ELECTRON_LEGACY_VERSION" \
-            --arg mirror "$ELECTRON_LEGACY_MIRROR" \
-            '
-              .devDependencies //= {} |
-              .devDependencies.electron = $electron |
-              del(.dependencies.electron) |
-              .build //= {} |
-              .build.npmRebuild = false |
-              .build.electronVersion = $version |
-              .build.electronDownload = {
-                "mirror": $mirror
-              }
-            ' package.json > package.json.tmp
-
-          mv package.json.tmp package.json
+            ${{ runner.os }}-node-${{ matrix.node-version }}-electron-
 
       - name: Install project dependencies
         run: yarn install --ignore-platform --ignore-engines
-
-      - name: Rebuild native modules for Electron Legacy
-        run: |
-          npx --yes @electron/rebuild@3.7.2 \
-            --version "$ELECTRON_LEGACY_VERSION" \
-            --dist-url "$ELECTRON_LEGACY_HEADERS"
-
-      - name: Verify Electron Legacy
-        run: |
-          echo "Electron version:"
-          node -p "require('./node_modules/electron/package.json').version"
-
-          echo "Electron binary:"
-          test -f node_modules/electron/dist/electron
-          echo "Electron Legacy installed successfully"
 
       - name: Create icons if beta is set
         if: ${{ github.event.inputs.user_input == '1' }}
@@ -170,11 +127,9 @@ jobs:
       - name: Zip Linux unpacked folders
         run: |
           mkdir -p bundle/linux
-
           cp -r release/linux-unpacked bundle/linux/ 2>/dev/null || true
           cp -r release/linux-ia32-unpacked bundle/linux/ 2>/dev/null || true
           cp -r release/linux-arm64-unpacked bundle/linux/ 2>/dev/null || true
-
           (cd bundle && zip -r ../linux-unpacked.zip linux/)
           rm -rf bundle
 
@@ -203,7 +158,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 24.x
+          node-version: 14.x
           cache: yarn
 
       - name: Install Wine
@@ -226,6 +181,7 @@ jobs:
           sudo apt-get install -y --install-recommends winehq-stable
 
           wine --version
+
       - name: Cache Electron and dependencies
         uses: actions/cache@v4
         with:
@@ -233,70 +189,16 @@ jobs:
             ${{ env.ELECTRON_CACHE }}
             ${{ env.ELECTRON_BUILDER_CACHE }}
             ~/.cache/yarn
-          key: ${{ runner.os }}-node24-electron-legacy-${{ hashFiles('yarn.lock') }}
+          key: ${{ runner.os }}-node-${{ matrix.node-version }}-electron-${{ hashFiles('yarn.lock') }}
           restore-keys: |
-            ${{ runner.os }}-node24-electron-legacy-
+            ${{ runner.os }}-node-${{ matrix.node-version }}-electron-
 
       - name: Prepare build application (Windows)
         run: |
-          jq '.name = "anilibrix-plus"' package.json > package.json.tmp
-          mv package.json.tmp package.json
-
-      - name: Configure Electron Legacy
-        shell: bash
-        run: |
-          jq \
-            --arg electron "$ELECTRON_LEGACY_PACKAGE" \
-            --arg version "$ELECTRON_LEGACY_VERSION" \
-            --arg dist "$RUNNER_TEMP/electron-win" \
-            '
-              .devDependencies //= {} |
-              .devDependencies.electron = $electron |
-              del(.dependencies.electron) |
-              .build //= {} |
-              .build.npmRebuild = false |
-              .build.electronVersion = $version |
-              .build.electronDist = $dist |
-              del(.build.electronDownload)
-            ' package.json > package.json.tmp
-
-          mv package.json.tmp package.json
+          jq '.name = "anilibrix-plus"' package.json > package.json.tmp && mv package.json.tmp package.json
 
       - name: Install project dependencies
         run: yarn install --ignore-platform --ignore-engines
-
-      - name: Download Windows Electron Legacy
-        shell: bash
-        run: |
-          URL="https://github.com/Alex313031/electron-legacy/releases/download/v${ELECTRON_LEGACY_VERSION}/electron-v${ELECTRON_LEGACY_VERSION}-win32-x64.zip"
-
-          mkdir -p "$RUNNER_TEMP/electron-win"
-
-          curl -fL "$URL" -o "$RUNNER_TEMP/electron-win.zip"
-
-          unzip -q "$RUNNER_TEMP/electron-win.zip" \
-            -d "$RUNNER_TEMP/electron-win"
-
-          echo "Checking Windows Electron:"
-          test -f "$RUNNER_TEMP/electron-win/electron.exe"
-
-          ls -lah "$RUNNER_TEMP/electron-win"
-
-      - name: Rebuild native modules for Electron Legacy
-        run: |
-          npx --yes @electron/rebuild@3.7.2 \
-            --version "$ELECTRON_LEGACY_VERSION" \
-            --dist-url "$ELECTRON_LEGACY_HEADERS"
-
-      - name: Verify Electron Legacy
-        run: |
-          echo "Electron version:"
-          node -p "require('./node_modules/electron/package.json').version"
-
-          echo "Windows Electron binary:"
-          test -f "$RUNNER_TEMP/electron-win/electron.exe"
-
-          echo "Windows Electron Legacy installed successfully"
 
       - name: Create icons if beta is set
         if: ${{ github.event.inputs.user_input == '1' }}
@@ -344,10 +246,10 @@ jobs:
           softwareupdate --install-rosetta --agree-to-license
           echo "RUNNER_ARCH=$(uname -m)" >> "$GITHUB_ENV"
 
-      - name: Setup Node.js 24.x (x64 via Rosetta)
+      - name: Setup Node.js 14.x (x64 via Rosetta)
         uses: actions/setup-node@v4
         with:
-          node-version: 24.x
+          node-version: 14.x
           architecture: x64
           check-latest: true
 
@@ -359,76 +261,39 @@ jobs:
 
       - name: Get yarn cache
         id: yarn-cache
-        run: echo "dir=$(yarn cache dir)" >> $GITHUB_OUTPUT
+        run: echo "dir=$(yarn cache dir)" >> "$GITHUB_OUTPUT"
 
       - name: Cache Node.js modules
         uses: actions/cache@v4
         with:
           path: ${{ steps.yarn-cache.outputs.dir }}
-          key: ${{ runner.os }}-node24-x64-yarn-${{ hashFiles('yarn.lock') }}
+          key: ${{ runner.os }}-node14-x64-yarn-${{ hashFiles('yarn.lock') }}
           restore-keys: |
-            ${{ runner.os }}-node24-x64-yarn-
+            ${{ runner.os }}-node14-x64-yarn-
 
       - name: Cache Electron
         uses: actions/cache@v4
         with:
           path: ${{ github.workspace }}/.cache/electron
-          key: ${{ runner.os }}-node24-x64-electron-legacy-${{ hashFiles('yarn.lock') }}
+          key: ${{ runner.os }}-node14-x64-electron-cache-${{ hashFiles('yarn.lock') }}
           restore-keys: |
-            ${{ runner.os }}-node24-x64-electron-legacy-
+            ${{ runner.os }}-node14-x64-electron-cache-
 
       - name: Cache Electron-Builder
         uses: actions/cache@v4
         with:
           path: ${{ github.workspace }}/.cache/electron-builder
-          key: ${{ runner.os }}-node24-x64-electron-builder-legacy-${{ hashFiles('yarn.lock') }}
+          key: ${{ runner.os }}-node14-x64-electron-builder-cache-${{ hashFiles('yarn.lock') }}
           restore-keys: |
-            ${{ runner.os }}-node24-x64-electron-builder-legacy-
+            ${{ runner.os }}-node14-x64-electron-builder-cache-
 
       - name: Install Python 3.10
         run: |
           brew install python@3.10
           echo "$(brew --prefix python@3.10)/bin" >> "$GITHUB_PATH"
 
-      - name: Configure Electron Legacy
-        shell: bash
-        run: |
-          jq \
-            --arg electron "$ELECTRON_LEGACY_PACKAGE" \
-            --arg version "$ELECTRON_LEGACY_VERSION" \
-            --arg mirror "$ELECTRON_LEGACY_MIRROR" \
-            '
-              .devDependencies //= {} |
-              .devDependencies.electron = $electron |
-              del(.dependencies.electron) |
-              .build //= {} |
-              .build.npmRebuild = false |
-              .build.electronVersion = $version |
-              .build.electronDownload = {
-                "mirror": $mirror
-              }
-            ' package.json > package.json.tmp
-
-          mv package.json.tmp package.json
-
       - name: Install dependencies
         run: yarn install --ignore-platform --ignore-engines
-
-      - name: Rebuild native modules for Electron Legacy
-        run: |
-          npx --yes @electron/rebuild@3.7.2 \
-            --version "$ELECTRON_LEGACY_VERSION" \
-            --dist-url "$ELECTRON_LEGACY_HEADERS"
-
-      - name: Verify Electron Legacy
-        run: |
-          echo "Electron version:"
-          node -p "require('./node_modules/electron/package.json').version"
-
-          echo "Electron binary:"
-          test -f node_modules/electron/dist/Electron.app/Contents/MacOS/Electron \
-            || test -f node_modules/electron/dist/electron
-          echo "Electron Legacy installed successfully"
 
       - name: Download opera proxy
         run: yarn run proxies-download
