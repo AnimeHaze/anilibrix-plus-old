@@ -20,7 +20,7 @@ import { createSplash } from '@main/utils/splash-window';
 import { stopForwardProxy } from '@main/utils/forward-proxy';
 import { normalizeLocale } from '@shared/i18n/resolveLocale'
 import { setMainLocale } from '@main/utils/i18n'
-import {handleSetIgnoreCerts} from "./handlers/app/app-handlers";
+import { enableWindows7Compatibility } from '@main/utils/enableRTM'
 
 consoleLogToFile({
   logFilePath: path.join(app.getPath('userData') + '/anilibrix.log')
@@ -150,6 +150,16 @@ if (!gotTheLock) {
 
   app.whenReady()
     .then(async () => {
+      // Win11 without win7 RTM broke render after start
+      if (enableWindows7Compatibility()) {
+        app.relaunch({
+          args: [...process.argv.slice(1)]
+        })
+
+        app.exit(0)
+        return
+      }
+
       setMainLocale(normalizeLocale(resolveSystemLocale()))
       const splash = createSplash()
 
